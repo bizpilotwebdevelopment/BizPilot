@@ -21,21 +21,30 @@ function heroTitle(eyebrow,title,desc){return `<section class="page-hero"><div c
 function cta(){return `<section class="section-sm"><div class="container"><div class="cta-band reveal"><div><span class="eyebrow">Your next move starts here</span><h2>Ready to build something <span class="gradient-text">remarkable?</span></h2><p>Tell us where you want to go. We'll help map the way.</p></div><a class="btn" href="contact.html">Start a project ↗</a></div></div></section>`}
 function serviceCards(){return `<div class="grid-3">${services.map(s=>`<article class="card reveal"><div class="service-icon">${s[0]}</div><h3>${s[1]}</h3><p>${s[2]}</p><a class="card-link" href="contact.html">Discuss this service →</a></article>`).join('')}</div>`}
 function projectCards(){
+const links=[
+'https://bizpilotwebdevelopment.github.io/BizPilot/northstar-studio/',
+'https://bizpilotwebdevelopment.github.io/BizPilot/forma-living/',
+'https://bizpilotwebdevelopment.github.io/BizPilot/apex-advisory/',
+'https://bizpilotwebdevelopment.github.io/BizPilot/pulse-fitness/',
+'https://bizpilotwebdevelopment.github.io/BizPilot/lume-cafe/',
+'https://bizpilotwebdevelopment.github.io/BizPilot/orbit-fitness/'
+];
 return `<div class="grid-3" id="projectGrid">
 ${projects.map((p,i)=>`
 <article class="card project-card reveal" data-category="${p[3]}">
-<div class="project-thumb" style="background:linear-gradient(${130+i*13}deg,${['#0b315e,#171044','#16435a,#25134d','#173a67,#101b38','#0d4560,#32165b','#45315b,#102b48','#102c56,#28205b'][i]})">
-<span class="tag" style="position:absolute;z-index:2;top:15px;left:15px">DEMO PROJECT</span>
+<div class="project-thumb">
+<span class="tag">DEMO PROJECT</span>
+<iframe src="${links[i]}" title="${p[0]} website preview" loading="lazy"></iframe>
 </div>
 <div class="project-info">
 <span class="tag">${p[1]}</span>
 <h3>${p[0]}</h3>
 <p>${p[2]}</p>
-<a class="card-link" href="${p[4]}" target="_blank" rel="noopener noreferrer">View Website ↗</a>
+<a class="card-link" href="${links[i]}" target="_blank" rel="noopener noreferrer">View Website ↗</a>
 </div>
-</article>
-`).join('')}
-</div>`;}
+</article>`).join('')}
+</div>`;
+}
 function home(){return `<section class="hero"><div class="particles">${'<i></i>'.repeat(5)}</div><div class="container hero-grid"><div class="hero-copy"><span class="eyebrow">Your digital growth partner</span><h1>Make your next move <span class="gradient-text">count.</span></h1><p>We design and build purposeful digital experiences that make your business look sharper, work smarter and grow with confidence.</p><div class="hero-actions"><a class="btn" href="contact.html">Build with BizPilot ↗</a><a class="btn secondary" href="services.html">Explore what we do</a></div><div class="trust-line"><i class="pulse-dot"></i> Strategy-led. Design-focused. Built around your goals.</div></div><div class="hero-art"><div class="orbit"></div><img class="hero-logo" src="assets/bizpilot-logo.png" alt="BizPilot symbol"><div class="float-card one"><strong>Digital presence</strong><small>Designed to make an impact</small><div class="mini-bars"><i></i><i></i><i></i><i></i><i></i></div></div><div class="float-card two"><strong>✦ Built around you</strong><small>Clear thinking. Better outcomes.</small></div></div></div></section><section class="section-sm"><div class="container"><div class="stats reveal"><div class="stat"><strong>01</strong><span>One clear direction</span></div><div class="stat"><strong>02</strong><span>Thoughtful design</span></div><div class="stat"><strong>03</strong><span>Reliable development</span></div><div class="stat"><strong>∞</strong><span>Room to grow</span></div></div></div></section><section class="section"><div class="container"><div class="section-head reveal"><span class="eyebrow">What we do</span><h2>Digital foundations for <span class="gradient-text">ambitious businesses.</span></h2><p>From first impression to final interaction, we bring the pieces together to create a website that works as hard as you do.</p></div>${serviceCards()}</div></section><section class="section"><div class="container"><div class="section-head reveal"><span class="eyebrow">Selected concepts</span><h2>Good ideas deserve <span class="gradient-text">great execution.</span></h2><p>Explore a few illustrative directions. These are demonstration concepts, not client work or performance claims.</p></div>${projectCards().replace('id="projectGrid"','')}</div></section><section class="section"><div class="container grid-2"><div class="reveal"><span class="eyebrow">A better way to build</span><h2>Clear process. <span class="gradient-text">Confident progress.</span></h2><p>Good work starts with listening. We align on the goal, map the experience, build with care and refine before launch.</p><a class="btn secondary" href="about.html">Meet BizPilot →</a></div><div class="card reveal"><div class="milestone"><i>01</i><div><b>Discover</b><p>Understand your business, audience and priorities.</p></div></div><div class="milestone"><i>02</i><div><b>Design</b><p>Shape the structure, visual direction and user journey.</p></div></div><div class="milestone"><i>03</i><div><b>Develop</b><p>Build a responsive experience and test the details.</p></div></div><div class="milestone"><i>04</i><div><b>Launch</b><p>Prepare your website for its next chapter.</p></div></div></div></div></section>${cta()}`}
 function servicesPage(){return `${heroTitle('Services','A sharper digital presence, <span class="gradient-text">built with purpose.</span>','Flexible website services for businesses ready to present themselves with clarity, credibility and confidence.')}<section class="section"><div class="container">${serviceCards()}<div class="card reveal" style="margin-top:20px"><span class="eyebrow">How we work</span><h2>Not a one-size-fits-all process.</h2><p>We shape the scope around your objectives, content, functionality and timeline. E-commerce, integrations and ongoing support are confirmed during project discovery.</p><a class="btn" href="contact.html">Tell us what you need</a></div></div></section>${cta()}`}
 function portfolioPage(){return `${heroTitle('Portfolio','Ideas made <span class="gradient-text">visible.</span>','A showcase of illustrative website directions and interface concepts. Demonstration projects are clearly labelled and are not presented as completed client engagements.')}<section class="section-sm"><div class="container"><div class="filter-row">${[['all','All concepts'],['creative','Creative'],['commerce','E-commerce'],['business','Business'],['landing','Landing pages']].map((f,i)=>`<button class="filter ${i===0?'active':''}" data-filter="${f[0]}">${f[1]}</button>`).join('')}</div>${projectCards()}<div class="card reveal" style="margin-top:25px"><span class="eyebrow">Want to see your idea here?</span><h3>Let's create a project around your business.</h3><a class="card-link" href="contact.html">Start a conversation →</a></div></div></section>${cta()}`}
