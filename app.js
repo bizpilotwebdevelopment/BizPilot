@@ -830,6 +830,9 @@ async function initAdminAuth() {
   const updateProject = document.getElementById('adminUpdateProject');
   const invoiceForm = document.getElementById('adminInvoiceForm');
   const invoiceProject = document.getElementById('adminInvoiceProject');
+  const fileForm = document.getElementById('adminFileForm');
+  const fileProject = document.getElementById('adminFileProject');
+  const fileInput = document.getElementById('adminProjectFile');
    
   if (!supabaseClient) {
     notice.textContent = 'Admin connection unavailable. Refresh the page.';
