@@ -715,6 +715,7 @@ async function initPortalAuth() {
     });
 }
 
+
 async function initAdminAuth() {
   if (page !== 'admin') return;
 
@@ -722,10 +723,10 @@ async function initAdminAuth() {
   const dashboard = document.getElementById('adminDashboard');
   const notice = document.getElementById('adminNotice');
   const projectForm = document.getElementById('adminProjectForm');
+  const projectsBox = document.getElementById('adminProjects');
 
   if (!supabaseClient) {
-    notice.textContent = 'Admin connection unavailable. Refresh the page.';
-    notice.classList.add('show');
+    showNotice('Admin connection unavailable. Refresh the page.');
     return;
   }
 
@@ -762,8 +763,7 @@ async function initAdminAuth() {
   };
 
   const loadAdminProjects = async () => {
-    const box = document.getElementById('adminProjects');
-    box.innerHTML = '<p>Loading projects...</p>';
+    projectsBox.innerHTML = '<p>Loading projects...</p>';
 
     const { data, error } = await supabaseClient
       .from('projects')
@@ -771,25 +771,81 @@ async function initAdminAuth() {
       .order('created_at', { ascending: false });
 
     if (error) {
-      box.innerHTML = '<p>Could not load projects.</p>';
+      projectsBox.innerHTML = '<p>Could not load projects.</p>';
       showNotice(error.message);
       return;
     }
 
     if (!data || data.length === 0) {
-      box.innerHTML = '<p>No projects have been created yet.</p>';
+      projectsBox.innerHTML = '<p>No projects have been created yet.</p>';
       return;
     }
 
-    box.innerHTML = data.map(project => `
-      <div class="card" style="margin-top:15px;padding:20px">
-        <h4>${escapeHTML(project.project_name)}</h4>
-        <p>${escapeHTML(project.description || '')}</p>
-        <p><strong>Client ID:</strong> ${escapeHTML(project.client_id)}</p>
-        <p><strong>Status:</strong> ${escapeHTML(project.status)}</p>
-        <p><strong>Progress:</strong> ${Number(project.progress)}%</p>
-      </div>
-    `).join('');
+    const statuses = [
+      'Pending',
+      'In Progress',
+      'Review',
+      'Completed',
+      'Cancelled'
+    ];
+
+    projectsBox.innerHTML = data.map(project => {
+      const progress = Math.max(
+        0,
+        Math.min(100, Number(project.progress) || 0)
+      );
+
+      return `
+        <div class="card" style="margin-top:20px;padding:22px">
+
+          <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px">
+            <h3>${escapeHTML(project.project_name)}</h3>
+            <span class="eyebrow">${progress}% COMPLETE</span>
+          </div>
+
+          <p><strong>Client UID:</strong></p>
+          <p style="overflow-wrap:anywhere">${escapeHTML(project.client_id)}</p>
+
+          <div style="height:8px;background:rgba(120,150,180,.2);border-radius:20px;overflow:hidden;margin:15px 0">
+            <div style="height:100%;width:${progress}%;background:linear-gradient(90deg,#287bff,#63d8ff);border-radius:20px"></div>
+          </div>
+
+          <form class="adminEditProjectForm" data-project-id="${escapeHTML(project.id)}">
+
+            <div class="field">
+              <label>Project name</label>
+              <input name="project_name" required value="${escapeHTML(project.project_name)}">
+            </div>
+
+            <div class="field" style="margin-top:12px">
+              <label>Description</label>
+              <textarea name="description">${escapeHTML(project.description || '')}</textarea>
+            </div>
+
+            <div class="field" style="margin-top:12px">
+              <label>Project status</label>
+              <select name="status">
+                ${statuses.map(status => `
+                  <option value="${status}" ${project.status === status ? 'selected' : ''}>
+                    ${status}
+                  </option>
+                `).join('')}
+              </select>
+            </div>
+
+            <div class="field" style="margin-top:12px">
+              <label>Progress (%)</label>
+              <input name="progress" type="number" min="0" max="100" required value="${progress}">
+            </div>
+
+            <button class="btn" type="submit" style="margin-top:18px">
+              Save project changes ↗
+            </button>
+
+          </form>
+        </div>
+      `;
+    }).join('');
   };
 
   const showDashboard = async (user) => {
@@ -867,6 +923,49 @@ async function initAdminAuth() {
     await loadAdminProjects();
   });
 
+  projectsBox.addEventListener('submit', async (event) => {
+    const form = event.target.closest('.adminEditProjectForm');
+
+    if (!form) return;
+
+    event.preventDefault();
+
+    const projectId = form.dataset.projectId;
+    const projectName = form.elements.project_name.value.trim();
+    const description = form.elements.description.value.trim();
+    const status = form.elements.status.value;
+    const progress = Number(form.elements.progress.value);
+
+    if (!projectName || !Number.isInteger(progress) || progress < 0 || progress > 100) {
+      showNotice('Please enter a valid project name and progress between 0 and 100.');
+      return;
+    }
+
+    const saveButton = form.querySelector('button[type="submit"]');
+    saveButton.disabled = true;
+    saveButton.textContent = 'Saving...';
+
+    const { error } = await supabaseClient
+      .from('projects')
+      .update({
+        project_name: projectName,
+        description,
+        status,
+        progress
+      })
+      .eq('id', projectId);
+
+    if (error) {
+      showNotice('Could not update project: ' + error.message);
+      saveButton.disabled = false;
+      saveButton.textContent = 'Save project changes ↗';
+      return;
+    }
+
+    showNotice('Project updated successfully.');
+    await loadAdminProjects();
+  });
+
   document.getElementById('adminSignOut')
     .addEventListener('click', async () => {
       const { error } = await supabaseClient.auth.signOut();
@@ -884,6 +983,7 @@ async function initAdminAuth() {
       showNotice('You have signed out successfully.');
     });
 }
+
 
 initPortalAuth();
 initAdminAuth();
