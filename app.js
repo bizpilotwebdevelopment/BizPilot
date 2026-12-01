@@ -745,6 +745,7 @@ async function initPortalAuth() {
 }
 
 
+
 async function initAdminAuth() {
   if (page !== 'admin') return;
 
@@ -753,9 +754,12 @@ async function initAdminAuth() {
   const notice = document.getElementById('adminNotice');
   const projectForm = document.getElementById('adminProjectForm');
   const projectsBox = document.getElementById('adminProjects');
+  const updateForm = document.getElementById('adminUpdateForm');
+  const updateProject = document.getElementById('adminUpdateProject');
 
   if (!supabaseClient) {
-    showNotice('Admin connection unavailable. Refresh the page.');
+    notice.textContent = 'Admin connection unavailable. Refresh the page.';
+    notice.classList.add('show');
     return;
   }
 
@@ -801,14 +805,25 @@ async function initAdminAuth() {
 
     if (error) {
       projectsBox.innerHTML = '<p>Could not load projects.</p>';
+      updateProject.innerHTML = '<option value="">Could not load projects</option>';
       showNotice(error.message);
       return;
     }
 
     if (!data || data.length === 0) {
       projectsBox.innerHTML = '<p>No projects have been created yet.</p>';
+      updateProject.innerHTML = '<option value="">Create a project first</option>';
       return;
     }
+
+    updateProject.innerHTML = `
+      <option value="">Choose a client project</option>
+      ${data.map(project => `
+        <option value="${escapeHTML(project.id)}">
+          ${escapeHTML(project.project_name)}
+        </option>
+      `).join('')}
+    `;
 
     const statuses = [
       'Pending',
@@ -952,6 +967,42 @@ async function initAdminAuth() {
     await loadAdminProjects();
   });
 
+  updateForm.addEventListener('submit', async (event) => {
+    event.preventDefault();
+
+    const projectId = updateProject.value;
+    const title = document.getElementById('adminUpdateTitle').value.trim();
+    const message = document.getElementById('adminUpdateMessage').value.trim();
+
+    if (!projectId || !title || !message) {
+      showNotice('Please select a project and complete both update fields.');
+      return;
+    }
+
+    const submitButton = updateForm.querySelector('button[type="submit"]');
+    submitButton.disabled = true;
+    submitButton.textContent = 'Publishing...';
+
+    const { error } = await supabaseClient
+      .from('project_updates')
+      .insert({
+        project_id: projectId,
+        title,
+        message
+      });
+
+    submitButton.disabled = false;
+    submitButton.textContent = 'Publish update ↗';
+
+    if (error) {
+      showNotice('Could not publish update: ' + error.message);
+      return;
+    }
+
+    updateForm.reset();
+    showNotice('Project update published successfully.');
+  });
+
   projectsBox.addEventListener('submit', async (event) => {
     const form = event.target.closest('.adminEditProjectForm');
 
@@ -1012,7 +1063,6 @@ async function initAdminAuth() {
       showNotice('You have signed out successfully.');
     });
 }
-
 
 initPortalAuth();
 initAdminAuth();
