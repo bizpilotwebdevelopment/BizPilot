@@ -454,13 +454,41 @@ return `${heroTitle(
 </div>
 
 <div class="card" style="margin-top:25px;padding:25px">
+<span class="eyebrow">FILE MANAGEMENT</span>
+<h3>Share project files</h3>
+<p>Upload documents, images and other project files for your clients.</p>
+
+<form id="adminFileForm">
+  <div class="field">
+    <label for="adminFileProject">Select client project</label>
+    <select id="adminFileProject" required>
+      <option value="">Loading projects...</option>
+    </select>
+  </div>
+
+  <div class="field" style="margin-top:15px">
+    <label for="adminProjectFile">Choose file</label>
+    <input
+      type="file"
+      id="adminProjectFile"
+      required
+      accept=".pdf,.png,.jpg,.jpeg,.doc,.docx,.xls,.xlsx,.zip"
+    >
+  </div>
+
+  <button class="btn" type="submit" style="margin-top:20px">
+    Upload and share file ↗
+  </button>
+</form>
+</div>
+
+<div class="card" style="margin-top:25px;padding:25px">
 <span class="eyebrow">CLIENT PROJECTS</span>
 <h3>All projects</h3>
 <div id="adminProjects">
 <p>Projects will appear here.</p>
 </div>
 </div>
-
 </div>
 
 <div id="adminNotice" class="notice" role="status" aria-live="polite" style="margin-top:20px"></div>
