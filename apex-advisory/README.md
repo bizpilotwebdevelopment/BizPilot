@@ -1,12 +1,13 @@
 # Apex Advisory — BizPilot portfolio concept
 
-This is a fictional demonstration website created for the BizPilot portfolio. It is not a real client project or live business.
+This is a demonstration website created for the BizPilot portfolio. It is not a live business or client project.
 
-## Preview
-Open `index.html` in a browser.
+## Files
+- `index.html` — page content
+- `styles.css` — responsive visual design
+- `script.js` — mobile navigation and reveal animations
 
-## Before using publicly
-- Keep the concept label visible unless the brand becomes a real client project.
-- Replace the placeholder email link with an approved contact destination.
-- Verify all copy, services, claims, imagery and business details.
-- The website is static; it has no database, booking engine, payment processing or enquiry backend.
+## Before presenting as a real business website
+Replace the demo contact email (`hello@example.com`), confirm all business details and permissions, and connect any forms or business systems to real services.
+
+Photography is loaded from Unsplash image URLs and therefore requires an internet connection.
