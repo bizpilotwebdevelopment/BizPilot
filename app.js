@@ -6,7 +6,7 @@ const SUPABASE_URL = 'https://hhosqhbnkmpnwrfpeljg.supabase.co';
 const SUPABASE_ANON_KEY = 'sb_publishable_oQSiQ1rpAEEMm-UXJuCF7A_eUnW9y8R';
 
 const supabaseClient =
-  page === 'portal' && window.supabase?.createClient
+  (page === 'portal' || page === 'admin') && window.supabase?.createClient
     ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
     : null;
 
