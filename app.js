@@ -99,7 +99,7 @@ return `${heroTitle('Pricing','Invest in your <span class="gradient-text">online
 
 <section class="section-sm">
 <div class="container">
-<div class="grid-2">
+<div class="grid-3">
 ${packages.map((p,i)=>`
 <article class="card price-card reveal ${i===1?'featured':''}">
 ${i===1?'<span class="popular">MOST POPULAR</span>':''}
