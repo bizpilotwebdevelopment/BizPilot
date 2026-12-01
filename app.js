@@ -323,6 +323,7 @@ document.querySelectorAll('.faq-q').forEach(q=>q.addEventListener('click',()=>q.
 const range=document.getElementById('estPages');function estimate(){if(!range)return;let pages=+range.value;document.getElementById('pageCount').textContent=pages;let base=+document.getElementById('estType').value,extra=+document.getElementById('estExtras').value;let low=base+Math.max(0,pages-5)*350+extra,high=low+2000+pages*100;document.getElementById('estimate').textContent=`R ${low.toLocaleString('en-ZA')} – R ${high.toLocaleString('en-ZA')}`}range?.addEventListener('input',estimate);document.getElementById('estType')?.addEventListener('change',estimate);document.getElementById('estExtras')?.addEventListener('change',estimate);
 
 // BizPilot client portal authentication
+
 async function initPortalAuth() {
   if (page !== 'portal') return;
 
@@ -334,49 +335,201 @@ async function initPortalAuth() {
   const heading = document.getElementById('portalHeading');
   const description = document.getElementById('portalDescription');
 
+  if (!supabaseClient) {
+    notice.textContent = 'The secure portal connection could not load. Please refresh the page.';
+    notice.classList.add('show');
+    return;
+  }
+
+  const escapeHTML = (value) => String(value ?? '').replace(
+    /[&<>"']/g,
+    char => ({
+      '&': '&amp;',
+      '<': '&lt;',
+      '>': '&gt;',
+      '"': '&quot;',
+      "'": '&#39;'
+    })[char]
+  );
+
   const showNotice = (message) => {
     notice.textContent = message;
     notice.classList.add('show');
   };
 
-  const showDashboard = (session) => {
+  const loadDashboardData = async (session) => {
+    const projectsBox = document.getElementById('portalProjects');
+    const updatesBox = document.getElementById('portalUpdates');
+    const invoicesBox = document.getElementById('portalInvoices');
+
+    projectsBox.innerHTML = '<p>Loading projects...</p>';
+    updatesBox.innerHTML = '<p>Loading updates...</p>';
+    invoicesBox.innerHTML = '<p>Loading invoices...</p>';
+
+    const { data: projects, error: projectError } =
+      await supabaseClient
+        .from('projects')
+        .select('*')
+        .order('created_at', { ascending: false });
+
+    if (projectError) {
+      showNotice('Could not load projects: ' + projectError.message);
+      return;
+    }
+
+    const projectList = projects || [];
+    const projectIds = projectList.map(project => project.id);
+
+    const activeProjects = projectList.filter(
+      project => !['completed', 'cancelled'].includes(
+        String(project.status).toLowerCase()
+      )
+    );
+
+    document.getElementById('projectCount').textContent =
+      activeProjects.length;
+
+    if (projectList.length === 0) {
+      projectsBox.innerHTML =
+        '<p>No projects have been assigned to your account yet.</p>';
+      updatesBox.innerHTML =
+        '<p>Your project updates will appear here.</p>';
+      invoicesBox.innerHTML =
+        '<p>Your invoices will appear here.</p>';
+
+      document.getElementById('updateCount').textContent = '0';
+      document.getElementById('invoiceCount').textContent = '0';
+      return;
+    }
+
+    projectsBox.innerHTML = projectList.map(project => {
+      const progress = Math.max(
+        0,
+        Math.min(100, Number(project.progress) || 0)
+      );
+
+      return `
+        <div class="card" style="margin-top:15px;padding:20px">
+          <h4>${escapeHTML(project.project_name)}</h4>
+          <p>${escapeHTML(project.description || 'Your project workspace.')}</p>
+          <p><strong>Status:</strong> ${escapeHTML(project.status)}</p>
+          <p><strong>Progress:</strong> ${progress}%</p>
+          <div style="height:8px;background:rgba(120,150,180,.2);border-radius:20px;overflow:hidden">
+            <div style="height:100%;width:${progress}%;background:linear-gradient(90deg,#287bff,#63d8ff);border-radius:20px"></div>
+          </div>
+        </div>
+      `;
+    }).join('');
+
+    const projectNames = Object.fromEntries(
+      projectList.map(project => [project.id, project.project_name])
+    );
+
+    const [{ data: updates, error: updateError },
+           { data: invoices, error: invoiceError }] = await Promise.all([
+      supabaseClient
+        .from('project_updates')
+        .select('*')
+        .in('project_id', projectIds)
+        .order('created_at', { ascending: false }),
+
+      supabaseClient
+        .from('invoices')
+        .select('*')
+        .in('project_id', projectIds)
+        .order('created_at', { ascending: false })
+    ]);
+
+    if (updateError) {
+      showNotice('Could not load updates: ' + updateError.message);
+      updatesBox.innerHTML = '<p>Updates could not be loaded.</p>';
+    } else {
+      const updateList = updates || [];
+
+      document.getElementById('updateCount').textContent =
+        updateList.length;
+
+      updatesBox.innerHTML = updateList.length
+        ? updateList.map(update => `
+            <div style="padding:15px 0;border-bottom:1px solid rgba(120,150,180,.2)">
+              <h4>${escapeHTML(update.title)}</h4>
+              <p>${escapeHTML(update.message)}</p>
+              <small>${escapeHTML(projectNames[update.project_id] || 'Project')}</small>
+            </div>
+          `).join('')
+        : '<p>No project updates yet.</p>';
+    }
+
+    if (invoiceError) {
+      showNotice('Could not load invoices: ' + invoiceError.message);
+      invoicesBox.innerHTML = '<p>Invoices could not be loaded.</p>';
+    } else {
+      const invoiceList = invoices || [];
+
+      document.getElementById('invoiceCount').textContent =
+        invoiceList.length;
+
+      invoicesBox.innerHTML = invoiceList.length
+        ? invoiceList.map(invoice => `
+            <div style="padding:15px 0;border-bottom:1px solid rgba(120,150,180,.2)">
+              <h4>${escapeHTML(invoice.invoice_number)}</h4>
+              <p>Project: ${escapeHTML(projectNames[invoice.project_id] || 'Project')}</p>
+              <p><strong>Amount:</strong> ${new Intl.NumberFormat('en-ZA', {
+                style: 'currency',
+                currency: 'ZAR'
+              }).format(Number(invoice.amount) || 0)}</p>
+              <p><strong>Status:</strong> ${escapeHTML(invoice.status)}</p>
+              <p><strong>Due:</strong> ${escapeHTML(invoice.due_date || 'Not specified')}</p>
+            </div>
+          `).join('')
+        : '<p>No invoices have been added yet.</p>';
+    }
+  };
+
+  const showDashboard = async (session) => {
     if (!session) return;
 
     loginForm.style.display = 'none';
     setupForm.style.display = 'none';
     extras.style.display = 'none';
     dashboard.style.display = 'block';
+
     heading.textContent = 'Welcome to BizPilot.';
     description.textContent = 'Your account is signed in.';
+
     document.getElementById('portalAccountEmail').textContent =
       session.user.email || '';
+
     notice.classList.remove('show');
+
+    await loadDashboardData(session);
   };
 
   const showPasswordSetup = () => {
     loginForm.style.display = 'none';
     setupForm.style.display = 'block';
     extras.style.display = 'none';
+
     heading.textContent = 'Set your password.';
     description.textContent =
       'Create a password to access your BizPilot client account.';
   };
 
-  // Check whether the visitor followed an invitation or recovery link.
-  const urlParams = new URLSearchParams(window.location.hash.substring(1));
+  const urlParams = new URLSearchParams(
+    window.location.hash.substring(1)
+  );
+
   const authType = urlParams.get('type');
 
   const { data: sessionData, error: sessionError } =
     await supabaseClient.auth.getSession();
 
-  if (sessionError) {
-    showNotice(sessionError.message);
-  }
+  if (sessionError) showNotice(sessionError.message);
 
   if (authType === 'invite' || authType === 'recovery') {
     showPasswordSetup();
   } else if (sessionData.session) {
-    showDashboard(sessionData.session);
+    await showDashboard(sessionData.session);
   }
 
   // Client login
@@ -394,10 +547,10 @@ async function initPortalAuth() {
       return;
     }
 
-    showDashboard(data.session);
+    await showDashboard(data.session);
   });
 
-  // Set or reset password after following an email link
+  // Password setup and recovery
   setupForm.addEventListener('submit', async (event) => {
     event.preventDefault();
 
@@ -424,7 +577,8 @@ async function initPortalAuth() {
     );
 
     const { data } = await supabaseClient.auth.getSession();
-    showDashboard(data.session);
+
+    await showDashboard(data.session);
     showNotice('Your password has been set successfully.');
   });
 
@@ -464,10 +618,13 @@ async function initPortalAuth() {
       dashboard.style.display = 'none';
       loginForm.style.display = 'block';
       extras.style.display = 'block';
+
       heading.textContent = 'Welcome to BizPilot.';
       description.textContent =
         'Sign in using the email address associated with your invitation.';
+
       document.getElementById('portalPassword').value = '';
+
       showNotice('You have signed out successfully.');
     });
 }
