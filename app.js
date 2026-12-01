@@ -49,7 +49,131 @@ function home(){return `<section class="hero"><div class="particles">${'<i></i>'
 function servicesPage(){return `${heroTitle('Services','A sharper digital presence, <span class="gradient-text">built with purpose.</span>','Flexible website services for businesses ready to present themselves with clarity, credibility and confidence.')}<section class="section"><div class="container">${serviceCards()}<div class="card reveal" style="margin-top:20px"><span class="eyebrow">How we work</span><h2>Not a one-size-fits-all process.</h2><p>We shape the scope around your objectives, content, functionality and timeline. E-commerce, integrations and ongoing support are confirmed during project discovery.</p><a class="btn" href="contact.html">Tell us what you need</a></div></div></section>${cta()}`}
 function portfolioPage(){return `${heroTitle('Portfolio','Ideas made <span class="gradient-text">visible.</span>','A showcase of illustrative website directions and interface concepts. Demonstration projects are clearly labelled and are not presented as completed client engagements.')}<section class="section-sm"><div class="container"><div class="filter-row">${[['all','All concepts'],['creative','Creative'],['commerce','E-commerce'],['business','Business'],['landing','Landing pages']].map((f,i)=>`<button class="filter ${i===0?'active':''}" data-filter="${f[0]}">${f[1]}</button>`).join('')}</div>${projectCards()}<div class="card reveal" style="margin-top:25px"><span class="eyebrow">Want to see your idea here?</span><h3>Let's create a project around your business.</h3><a class="card-link" href="contact.html">Start a conversation →</a></div></div></section>${cta()}`}
 function aboutPage(){return `${heroTitle('About BizPilot','Business management made <span class="gradient-text">simple.</span>','BizPilot is built around a straightforward belief: your digital presence should make running and growing your business easier, not more complicated.')}<section class="section"><div class="container grid-2"><div class="card reveal"><span class="eyebrow">Our story</span><h2>Clarity over complexity.</h2><p>BizPilot brings strategy, design and practical development together in one focused experience. We aim to make the process approachable, collaborative and grounded in what your business actually needs.</p><p>This is the beginning of the BizPilot story. As the company grows, this page can be updated with the founder's name, background and verified milestones.</p></div><div class="card reveal"><span class="eyebrow">Our mission</span><h2>Help businesses move forward.</h2><p>Our mission is to make quality digital experiences more accessible through clear communication, considered design and dependable execution.</p><span class="eyebrow">Our vision</span><h3>A more confident digital future.</h3><p>We want every business we work with to have a digital foundation that reflects its value and supports its next stage of growth.</p></div></div></section><section class="section-sm"><div class="container"><div class="section-head center"><span class="eyebrow">Our philosophy</span><h2>Built on four principles.</h2></div><div class="grid-3">${[['01','Listen first','Understand the real need before choosing a solution.'],['02','Make it clear','Remove friction and make every interaction feel intentional.'],['03','Build with care','Prioritise responsiveness, accessibility and performance.']].map(x=>`<div class="card reveal"><span class="eyebrow">${x[0]}</span><h3>${x[1]}</h3><p>${x[2]}</p></div>`).join('')}</div></div></section>${cta()}`}
-function pricingPage(){let packages=[['Starter','R 4,500','A focused starting point for a small business.',['Up to 4 core pages','Responsive design','Contact form layout','Basic on-page SEO','Launch support']],['Growth','R 9,500','A more complete presence for a growing brand.',['Up to 8 core pages','Custom visual direction','Lead-generation sections','SEO foundations','Analytics setup guidance','Two refinement rounds']],['Custom',"Let's scope it",'For advanced requirements and tailored builds.',['Custom page and feature scope','E-commerce assessment','Third-party integrations','Content and migration planning','Ongoing care options']]];return `${heroTitle('Pricing','A clear starting point. <span class="gradient-text">A tailored finish.</span>','Indicative starting prices in South African rand. Final quotes depend on scope, content, functionality and integrations.')}<section class="section-sm"><div class="container"><div class="grid-3">${packages.map((p,i)=>`<article class="card price-card reveal ${i===1?'featured':''}">${i===1?'<span class="popular">MOST POPULAR</span>':''}<span class="eyebrow">${p[0]} package</span><h3>${p[2]}</h3><div class="price">${p[1]}${i!==2?'<small> / starting from</small>':''}</div><ul>${p[3].map(x=>`<li>${x}</li>`).join('')}</ul><a class="btn ${i===1?'':'secondary'}" href="contact.html?package=${encodeURIComponent(p[0])}">Request a quote</a></article>`).join('')}</div><p style="font-size:.82rem;margin-top:18px">Prices are illustrative starting points, not binding offers. Domain registration, hosting, paid plugins, copywriting, advanced integrations and third-party fees may be quoted separately.</p></div></section><section class="section"><div class="container grid-2"><div><span class="eyebrow">Quick estimate</span><h2>Plan your <span class="gradient-text">project budget.</span></h2><p>Use this guide to explore a rough starting range. It is not a formal quote.</p></div><div class="card"><div class="field"><label for="estType">Website type</label><select id="estType"><option value="4500">Starter business website</option><option value="9500">Growth website</option><option value="16000">E-commerce / advanced</option></select></div><div class="field" style="margin-top:16px"><label for="estPages">Number of pages: <b id="pageCount">5</b></label><input id="estPages" type="range" min="1" max="20" value="5"></div><div class="field" style="margin-top:16px"><label for="estExtras">Additional functionality</label><select id="estExtras"><option value="0">Standard</option><option value="1800">Booking / advanced forms</option><option value="3500">Custom integrations</option><option value="6000">Client portal features</option></select></div><div style="margin-top:25px"><small style="color:var(--muted)">Indicative estimate</small><div class="price" id="estimate">R 4,500 – R 6,500</div><p style="font-size:.78rem">A planning estimate only. Final scope and quote confirmed after discovery.</p><a class="btn" href="contact.html">Request a tailored quote ↗</a></div></div></div></section>${cta()}`}
+
+function pricingPage(){
+const packages=[
+['Starter','R 4,500','For businesses establishing their online presence.',[
+'Up to 4 core pages',
+'Professional responsive design',
+'Contact and WhatsApp links',
+'Basic on-page SEO',
+'Social media links',
+'Launch support'
+]],
+['Growth','R 9,500','For businesses ready to grow and attract more customers.',[
+'Up to 8 core pages',
+'Custom visual direction',
+'Lead-generation sections',
+'Contact enquiry form',
+'SEO foundations',
+'Analytics setup guidance',
+'Two refinement rounds'
+]],
+['Professional','R 14,999','For businesses requiring a more advanced digital presence.',[
+'Up to 10 core pages',
+'Premium custom design',
+'Advanced animations and interactions',
+'Advanced enquiry functionality',
+'SEO and analytics setup',
+'Content structure planning',
+'Three refinement rounds'
+]],
+['E-commerce','From R 16,000','For businesses ready to sell products online.',[
+'Custom online storefront',
+'Product catalogue setup',
+'Shopping cart functionality',
+'Payment integration',
+'Order management setup',
+'Mobile-responsive design',
+'Launch support'
+]]
+];
+
+const care=[
+['Basic Care','R 199','Small updates and basic website checks.'],
+['Growth Care','R 399','Regular content updates and ongoing website support.'],
+['Premium Care','R 699','Priority support and more frequent website maintenance.']
+];
+
+return `${heroTitle('Pricing','Invest in your <span class="gradient-text">online growth.</span>','Transparent starting prices for businesses of different sizes. Every project is scoped around your goals.')}
+
+<section class="section-sm">
+<div class="container">
+<div class="grid-2">
+${packages.map((p,i)=>`
+<article class="card price-card reveal ${i===1?'featured':''}">
+${i===1?'<span class="popular">MOST POPULAR</span>':''}
+<span class="eyebrow">${p[0]} package</span>
+<h3>${p[2]}</h3>
+<div class="price">${p[1]}<small> / starting from</small></div>
+<ul>${p[3].map(x=>`<li>${x}</li>`).join('')}</ul>
+<a class="btn ${i===1?'':'secondary'}" href="contact.html?package=${encodeURIComponent(p[0])}">Request a quote ↗</a>
+</article>`).join('')}
+</div>
+<p style="font-size:.82rem;margin-top:20px">All prices are starting prices. Domain registration, hosting, paid services, copywriting and third-party fees may be quoted separately. E-commerce projects require a detailed scope and payment-provider assessment.</p>
+</div>
+</section>
+
+<section class="section">
+<div class="container">
+<div class="section-heading">
+<span class="eyebrow">Ongoing support</span>
+<h2>Keep your website <span class="gradient-text">performing.</span></h2>
+<p>Optional monthly website care for businesses that want ongoing assistance.</p>
+</div>
+<div class="grid-3">
+${care.map((p,i)=>`
+<article class="card price-card reveal">
+<span class="eyebrow">${p[0]}</span>
+<div class="price">${p[1]}<small> / month</small></div>
+<p>${p[2]}</p>
+<a class="btn secondary" href="contact.html?package=${encodeURIComponent(p[0])}">Enquire about care ↗</a>
+</article>`).join('')}
+</div>
+</div>
+</section>
+
+<section class="section">
+<div class="container grid-2">
+<div>
+<span class="eyebrow">Quick estimate</span>
+<h2>Plan your <span class="gradient-text">project budget.</span></h2>
+<p>Explore an indicative project price based on your requirements.</p>
+</div>
+<div class="card">
+<div class="field">
+<label for="estType">Website package</label>
+<select id="estType">
+<option value="4500">Starter business website</option>
+<option value="9500">Growth website</option>
+<option value="14999">Professional website</option>
+<option value="16000">E-commerce website</option>
+</select>
+</div>
+<div class="field" style="margin-top:16px">
+<label for="estPages">Number of pages: <b id="pageCount">5</b></label>
+<input id="estPages" type="range" min="1" max="15" value="5">
+</div>
+<div class="field" style="margin-top:16px">
+<label for="estExtras">Additional functionality</label>
+<select id="estExtras">
+<option value="0">Standard functionality</option>
+<option value="1800">Booking / advanced forms</option>
+<option value="3500">Custom integrations</option>
+<option value="6000">Advanced portal functionality</option>
+</select>
+</div>
+<div style="margin-top:25px">
+<small style="color:var(--muted)">Indicative estimate</small>
+<div class="price" id="estimate">R 4,500 – R 6,500</div>
+<p style="font-size:.78rem">This is a planning estimate only. Final pricing is confirmed after discussing your project.</p>
+<a class="btn" href="contact.html">Request a tailored quote ↗</a>
+</div>
+</div>
+</div>
+</section>
+${cta()}`;
+}
 function contactPage(){return `${heroTitle('Contact',"Let's make your next move <span class=\"gradient-text\">a smart one.</span>",'Share a little about your business and what you want to build. BizPilot can then follow up with the right next steps.')}<section class="section-sm"><div class="container"><div class="card form-card"><form id="enquiryForm"><div class="form-grid"><div class="field"><label for="name">Your name *</label><input id="name" name="name" required placeholder="Full name"></div><div class="field"><label for="email">Email address *</label><input id="email" name="email" type="email" required placeholder="you@company.com"></div><div class="field"><label for="company">Business name</label><input id="company" name="company" placeholder="Your business"></div><div class="field"><label for="service">What do you need? *</label><select id="service" name="service" required><option value="">Choose a service</option>${services.map(s=>`<option>${s[1]}</option>`).join('')}<option>Not sure yet</option></select></div><div class="field"><label for="budget">Estimated budget</label><select id="budget" name="budget"><option>Not sure yet</option><option>Under R 5,000</option><option>R 5,000 – R 10,000</option><option>R 10,000 – R 20,000</option><option>R 20,000+</option></select></div><div class="field"><label for="deadline">Ideal timeline</label><select id="deadline" name="deadline"><option>Flexible</option><option>Within 2–4 weeks</option><option>Within 1–2 months</option><option>Within 3 months</option><option>Specific date / event</option></select></div><div class="field full"><label for="details">Tell us about your project *</label><textarea id="details" name="details" required placeholder="What are you hoping to achieve? Include any features, references or questions..."></textarea></div><div class="field full"><label style="display:flex;gap:10px;align-items:flex-start"><input type="checkbox" required style="width:auto;margin-top:5px"> I agree that BizPilot may use these details to respond to my enquiry.</label></div><div class="field full"><button class="btn" type="submit">Send project enquiry ↗</button><div class="notice" id="formNotice" role="status">Thanks — your enquiry has been prepared in this demo. No email has been sent because a secure form backend is not connected yet.</div></div></div></form></div></div></section><section class="section-sm" id="faq"><div class="container grid-2"><div><span class="eyebrow">Helpful answers</span><h2>Frequently asked <span class="gradient-text">questions.</span></h2><p>Still unsure? Send us a message and we'll help you work out the right next step.</p></div><div>${[['How long does a website take?','Timing depends on the number of pages, content readiness and required functionality. A timeline is agreed during project planning.'],['Can you redesign my existing website?','Yes. A redesign can focus on visual direction, structure, mobile usability, content clarity or a broader rebuild.'],['Do you provide hosting and domains?','These can be discussed as part of your project. Domain and hosting costs are generally third-party charges.'],['Can I update my website myself?','We can plan an appropriate content management approach based on your needs and the chosen platform.'],['Do you offer ongoing support?','Website maintenance and support can be scoped separately to cover updates, checks and agreed improvements.']].map((f,i)=>`<div class="faq-item"><div class="faq-q"><span>${f[0]}</span><b>+</b></div><div class="faq-a">${f[1]}</div></div>`).join('')}</div></div></section>${cta()}`}
 function portalPage(){return `${heroTitle('Client portal','Your project, <span class="gradient-text">in one place.</span>','A preview of the future BizPilot client workspace. Secure accounts and live project data are not connected in this demonstration.')}<section class="section-sm"><div class="container"><div class="card portal-box"><img class="portal-mark" src="assets/bizpilot-logo.png" alt=""><h2>Welcome to <span class="gradient-text">BizPilot.</span></h2><p>Sign in to view your project workspace.</p><form id="portalForm"><div class="field"><label for="portalEmail">Email address</label><input type="email" id="portalEmail" required placeholder="you@company.com"></div><div class="field" style="margin-top:15px"><label for="portalPass">Password</label><input type="password" id="portalPass" required placeholder="Demo password"></div><button class="btn" style="width:100%;margin-top:20px">Preview dashboard</button></form><div class="notice" id="portalNotice"></div><p style="font-size:.75rem;margin-top:18px">Demo only. Do not enter a real password. No credentials are stored or transmitted.</p></div><div class="card" id="demoDashboard" style="display:none;max-width:760px;margin:25px auto 0"><span class="eyebrow">Demo workspace</span><h2>Website project <span class="gradient-text">overview.</span></h2><div style="display:flex;justify-content:space-between;margin:22px 0 9px"><b>Website design & development</b><span style="color:var(--cyan)">62%</span></div><div class="progress"><span></span></div><div class="milestone"><i>✓</i><div><b>Discovery completed</b><p>Project goals and requirements outlined.</p></div></div><div class="milestone"><i>✓</i><div><b>Visual direction approved</b><p>Brand direction and page structure agreed.</p></div></div><div class="milestone"><i>03</i><div><b>Development in progress</b><p>Responsive pages and core interactions.</p></div></div><div class="milestone"><i>04</i><div><b>Review & launch</b><p>Client feedback, final checks and handover.</p></div></div><p style="font-size:.8rem;margin-top:18px">All project data shown here is sample content.</p></div></div></section>${cta()}`}
 function legalPage(which){let privacy=which==='privacy';return `${heroTitle(privacy?'Privacy policy':'Terms & conditions',privacy?'Respecting your <span class="gradient-text">information.</span>':'Clear expectations. <span class="gradient-text">Better collaboration.</span>',privacy?'This page outlines the intended privacy approach for the BizPilot website. It should be reviewed and finalised for your actual business and tools before launch.':'These draft terms provide a starting framework for BizPilot website enquiries and services. They are not legal advice and should be reviewed by a South African legal professional before publication.')}<section class="section-sm"><div class="container"><div class="card" style="max-width:900px;margin:auto"><p><b>Last updated: 25 November 2026</b></p>${privacy?`<h3>Information we may collect</h3><p>When you submit an enquiry, we may collect details such as your name, email address, business name, project requirements and information you choose to provide.</p><h3>How information is used</h3><p>Information should only be used for responding to enquiries, preparing proposals, delivering agreed services, providing support and meeting applicable legal obligations.</p><h3>Sharing and retention</h3><p>Personal information should not be sold. It may be processed by service providers needed to operate the website or deliver services, subject to appropriate safeguards. Retention periods should be limited to legitimate business and legal needs.</p><h3>Cookies and analytics</h3><p>Any analytics or cookies should be disclosed clearly, configured with privacy in mind and used in accordance with applicable consent requirements.</p><h3>Your choices</h3><p>Visitors should be able to request access to, correction of or deletion of personal information where applicable under South African data protection law.</p><h3>Contact</h3><p>For privacy questions, use the <a class="card-link" href="contact.html">BizPilot contact page</a>. Add the business's verified privacy contact details before launch.</p>`:`<h3>Enquiries and proposals</h3><p>Submitting an enquiry does not create a client relationship or guarantee acceptance of a project. Any proposal should define deliverables, fees, assumptions, timelines and revision limits.</p><h3>Project scope and payment</h3><p>Work should begin only after the scope, payment schedule and responsibilities have been agreed in writing. Third-party costs such as hosting, domains, plugins and payment fees should be identified separately.</p><h3>Client responsibilities</h3><p>Clients are responsible for supplying accurate content, timely feedback and materials they have permission to use. Delays in approvals or content may affect delivery dates.</p><h3>Intellectual property</h3><p>Ownership and licensing of designs, code, content and third-party assets should be set out in the signed project agreement. Third-party licences remain subject to their own terms.</p><h3>Revisions, cancellation and support</h3><p>Revision rounds, cancellation terms, post-launch support and maintenance arrangements should be stated in the applicable proposal or service agreement.</p><h3>Liability and governing law</h3><p>Any limitation of liability and governing-law provisions must be agreed in a binding contract and reviewed for compliance with applicable South African law.</p><h3>Contact</h3><p>Questions about these draft terms can be sent through the <a class="card-link" href="contact.html">contact page</a>.</p>`}<p style="margin-top:30px;padding-top:20px;border-top:1px solid var(--line);font-size:.82rem">Important: This is starter website copy, not a substitute for tailored legal advice. Confirm your business details, policies, actual data practices and legal obligations before publishing.</p></div></div></section>`}
