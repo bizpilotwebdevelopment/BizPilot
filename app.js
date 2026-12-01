@@ -269,4 +269,155 @@ const observer=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){
 document.querySelectorAll('.filter').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('.filter').forEach(x=>x.classList.remove('active'));b.classList.add('active');document.querySelectorAll('#projectGrid .project-card').forEach(c=>c.style.display=b.dataset.filter==='all'||c.dataset.category===b.dataset.filter?'':'none')}));
 document.querySelectorAll('.faq-q').forEach(q=>q.addEventListener('click',()=>q.parentElement.classList.toggle('open')));
 const range=document.getElementById('estPages');function estimate(){if(!range)return;let pages=+range.value;document.getElementById('pageCount').textContent=pages;let base=+document.getElementById('estType').value,extra=+document.getElementById('estExtras').value;let low=base+Math.max(0,pages-5)*350+extra,high=low+2000+pages*100;document.getElementById('estimate').textContent=`R ${low.toLocaleString('en-ZA')} – R ${high.toLocaleString('en-ZA')}`}range?.addEventListener('input',estimate);document.getElementById('estType')?.addEventListener('change',estimate);document.getElementById('estExtras')?.addEventListener('change',estimate);
-document.getElementById('portalForm')?.addEventListener('submit',e=>{e.preventDefault();document.getElementById('portalNotice').textContent='Demo access granted. This is sample project information only.';document.getElementById('portalNotice').classList.add('show');document.getElementById('demoDashboard').style.display='block'});
+
+// BizPilot client portal authentication
+async function initPortalAuth() {
+  if (page !== 'portal') return;
+
+  const loginForm = document.getElementById('portalLoginForm');
+  const setupForm = document.getElementById('portalSetupForm');
+  const dashboard = document.getElementById('portalDashboard');
+  const extras = document.getElementById('portalLoginExtras');
+  const notice = document.getElementById('portalNotice');
+  const heading = document.getElementById('portalHeading');
+  const description = document.getElementById('portalDescription');
+
+  const showNotice = (message) => {
+    notice.textContent = message;
+    notice.classList.add('show');
+  };
+
+  const showDashboard = (session) => {
+    if (!session) return;
+
+    loginForm.style.display = 'none';
+    setupForm.style.display = 'none';
+    extras.style.display = 'none';
+    dashboard.style.display = 'block';
+    heading.textContent = 'Welcome to BizPilot.';
+    description.textContent = 'Your account is signed in.';
+    document.getElementById('portalAccountEmail').textContent =
+      session.user.email || '';
+    notice.classList.remove('show');
+  };
+
+  const showPasswordSetup = () => {
+    loginForm.style.display = 'none';
+    setupForm.style.display = 'block';
+    extras.style.display = 'none';
+    heading.textContent = 'Set your password.';
+    description.textContent =
+      'Create a password to access your BizPilot client account.';
+  };
+
+  // Check whether the visitor followed an invitation or recovery link.
+  const urlParams = new URLSearchParams(window.location.hash.substring(1));
+  const authType = urlParams.get('type');
+
+  const { data: sessionData, error: sessionError } =
+    await supabaseClient.auth.getSession();
+
+  if (sessionError) {
+    showNotice(sessionError.message);
+  }
+
+  if (authType === 'invite' || authType === 'recovery') {
+    showPasswordSetup();
+  } else if (sessionData.session) {
+    showDashboard(sessionData.session);
+  }
+
+  // Client login
+  loginForm.addEventListener('submit', async (event) => {
+    event.preventDefault();
+
+    const email = document.getElementById('portalEmail').value.trim();
+    const password = document.getElementById('portalPassword').value;
+
+    const { data, error } =
+      await supabaseClient.auth.signInWithPassword({ email, password });
+
+    if (error) {
+      showNotice(error.message);
+      return;
+    }
+
+    showDashboard(data.session);
+  });
+
+  // Set or reset password after following an email link
+  setupForm.addEventListener('submit', async (event) => {
+    event.preventDefault();
+
+    const password = document.getElementById('newPortalPassword').value;
+    const confirmation =
+      document.getElementById('confirmPortalPassword').value;
+
+    if (password !== confirmation) {
+      showNotice('Your passwords do not match.');
+      return;
+    }
+
+    const { error } = await supabaseClient.auth.updateUser({ password });
+
+    if (error) {
+      showNotice(error.message);
+      return;
+    }
+
+    history.replaceState(
+      {},
+      document.title,
+      window.location.pathname + window.location.search
+    );
+
+    const { data } = await supabaseClient.auth.getSession();
+    showDashboard(data.session);
+    showNotice('Your password has been set successfully.');
+  });
+
+  // Password recovery email
+  document.getElementById('portalForgotPassword')
+    .addEventListener('click', async () => {
+      const email =
+        document.getElementById('portalEmail').value.trim();
+
+      if (!email) {
+        showNotice('Enter your email address first.');
+        return;
+      }
+
+      const { error } =
+        await supabaseClient.auth.resetPasswordForEmail(email, {
+          redirectTo: window.location.origin + window.location.pathname
+        });
+
+      if (error) {
+        showNotice(error.message);
+      } else {
+        showNotice('If the account exists, a password reset email will be sent.');
+      }
+    });
+
+  // Sign out
+  document.getElementById('portalSignOut')
+    .addEventListener('click', async () => {
+      const { error } = await supabaseClient.auth.signOut();
+
+      if (error) {
+        showNotice(error.message);
+        return;
+      }
+
+      dashboard.style.display = 'none';
+      loginForm.style.display = 'block';
+      extras.style.display = 'block';
+      heading.textContent = 'Welcome to BizPilot.';
+      description.textContent =
+        'Sign in using the email address associated with your invitation.';
+      document.getElementById('portalPassword').value = '';
+      showNotice('You have signed out successfully.');
+    });
+}
+
+initPortalAuth();
