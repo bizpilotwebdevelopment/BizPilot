@@ -5,9 +5,10 @@ const page = document.body.dataset.page || 'home';
 const SUPABASE_URL = 'https://hhosqhbnkmpnwrfpeljg.supabase.co';
 const SUPABASE_ANON_KEY = 'sb_publishable_oQSiQ1rpAEEMm-UXJuCF7A_eUnW9y8R';
 
-const supabaseClient = window.supabase
-  ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
-  : null;
+const supabaseClient =
+  page === 'portal' && window.supabase?.createClient
+    ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
+    : null;
 
 const navItems=[['Home','index.html','home'],['Services','services.html','services'],['Portfolio','portfolio.html','portfolio'],['About','about.html','about'],['Pricing','pricing.html','pricing'],['Contact','contact.html','contact']];
 const services=[
