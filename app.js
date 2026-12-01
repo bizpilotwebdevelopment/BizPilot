@@ -715,4 +715,175 @@ async function initPortalAuth() {
     });
 }
 
+async function initAdminAuth() {
+  if (page !== 'admin') return;
+
+  const loginForm = document.getElementById('adminLoginForm');
+  const dashboard = document.getElementById('adminDashboard');
+  const notice = document.getElementById('adminNotice');
+  const projectForm = document.getElementById('adminProjectForm');
+
+  if (!supabaseClient) {
+    notice.textContent = 'Admin connection unavailable. Refresh the page.';
+    notice.classList.add('show');
+    return;
+  }
+
+  const showNotice = (message) => {
+    notice.textContent = message;
+    notice.classList.add('show');
+  };
+
+  const escapeHTML = (value) => String(value ?? '').replace(
+    /[&<>"']/g,
+    char => ({
+      '&': '&amp;',
+      '<': '&lt;',
+      '>': '&gt;',
+      '"': '&quot;',
+      "'": '&#39;'
+    })[char]
+  );
+
+  const verifyAdmin = async (user) => {
+    const { data, error } = await supabaseClient
+      .from('admin_users')
+      .select('user_id')
+      .eq('user_id', user.id)
+      .maybeSingle();
+
+    if (error || !data) {
+      await supabaseClient.auth.signOut();
+      showNotice('Access denied. This account is not an authorised administrator.');
+      return false;
+    }
+
+    return true;
+  };
+
+  const loadAdminProjects = async () => {
+    const box = document.getElementById('adminProjects');
+    box.innerHTML = '<p>Loading projects...</p>';
+
+    const { data, error } = await supabaseClient
+      .from('projects')
+      .select('*')
+      .order('created_at', { ascending: false });
+
+    if (error) {
+      box.innerHTML = '<p>Could not load projects.</p>';
+      showNotice(error.message);
+      return;
+    }
+
+    if (!data || data.length === 0) {
+      box.innerHTML = '<p>No projects have been created yet.</p>';
+      return;
+    }
+
+    box.innerHTML = data.map(project => `
+      <div class="card" style="margin-top:15px;padding:20px">
+        <h4>${escapeHTML(project.project_name)}</h4>
+        <p>${escapeHTML(project.description || '')}</p>
+        <p><strong>Client ID:</strong> ${escapeHTML(project.client_id)}</p>
+        <p><strong>Status:</strong> ${escapeHTML(project.status)}</p>
+        <p><strong>Progress:</strong> ${Number(project.progress)}%</p>
+      </div>
+    `).join('');
+  };
+
+  const showDashboard = async (user) => {
+    const authorised = await verifyAdmin(user);
+    if (!authorised) return;
+
+    loginForm.style.display = 'none';
+    dashboard.style.display = 'block';
+
+    document.getElementById('adminAccountEmail').textContent =
+      user.email || '';
+
+    notice.classList.remove('show');
+
+    await loadAdminProjects();
+  };
+
+  const { data: sessionData } =
+    await supabaseClient.auth.getSession();
+
+  if (sessionData.session) {
+    await showDashboard(sessionData.session.user);
+  }
+
+  loginForm.addEventListener('submit', async (event) => {
+    event.preventDefault();
+
+    const email = document.getElementById('adminEmail').value.trim();
+    const password = document.getElementById('adminPassword').value;
+
+    const { data, error } =
+      await supabaseClient.auth.signInWithPassword({ email, password });
+
+    if (error) {
+      showNotice(error.message);
+      return;
+    }
+
+    await showDashboard(data.user);
+  });
+
+  projectForm.addEventListener('submit', async (event) => {
+    event.preventDefault();
+
+    const clientId = document.getElementById('adminClientId').value.trim();
+    const projectName = document.getElementById('adminProjectName').value.trim();
+    const description = document.getElementById('adminProjectDescription').value.trim();
+    const status = document.getElementById('adminProjectStatus').value;
+    const progress = Number(document.getElementById('adminProjectProgress').value);
+
+    if (!clientId || !projectName || !Number.isInteger(progress) || progress < 0 || progress > 100) {
+      showNotice('Please check the client ID, project name and progress.');
+      return;
+    }
+
+    const { error } = await supabaseClient
+      .from('projects')
+      .insert({
+        client_id: clientId,
+        project_name: projectName,
+        description,
+        status,
+        progress
+      });
+
+    if (error) {
+      showNotice('Could not create project: ' + error.message);
+      return;
+    }
+
+    projectForm.reset();
+    document.getElementById('adminProjectProgress').value = 0;
+
+    showNotice('Project created successfully.');
+    await loadAdminProjects();
+  });
+
+  document.getElementById('adminSignOut')
+    .addEventListener('click', async () => {
+      const { error } = await supabaseClient.auth.signOut();
+
+      if (error) {
+        showNotice(error.message);
+        return;
+      }
+
+      dashboard.style.display = 'none';
+      loginForm.style.display = 'block';
+
+      document.getElementById('adminPassword').value = '';
+
+      showNotice('You have signed out successfully.');
+    });
+}
+
 initPortalAuth();
+initAdminAuth();
