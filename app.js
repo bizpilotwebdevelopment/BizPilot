@@ -199,6 +199,7 @@ function contactPage(){return `${heroTitle('Contact',"Let's make your next move 
 <div class="field full"><button class="btn" type="submit">Send project enquiry ↗</button></div>
 </div></form></div></div></section><section class="section-sm" id="faq"><div class="container grid-2"><div><span class="eyebrow">Helpful answers</span><h2>Frequently asked <span class="gradient-text">questions.</span></h2><p>Still unsure? Send us a message and we'll help you work out the right next step.</p></div><div>${[['How long does a website take?','Timing depends on the number of pages, content readiness and required functionality. A timeline is agreed during project planning.'],['Can you redesign my existing website?','Yes. A redesign can focus on visual direction, structure, mobile usability, content clarity or a broader rebuild.'],['Do you provide hosting and domains?','These can be discussed as part of your project. Domain and hosting costs are generally third-party charges.'],['Can I update my website myself?','We can plan an appropriate content management approach based on your needs and the chosen platform.'],['Do you offer ongoing support?','Website maintenance and support can be scoped separately to cover updates, checks and agreed improvements.']].map((f,i)=>`<div class="faq-item"><div class="faq-q"><span>${f[0]}</span><b>+</b></div><div class="faq-a">${f[1]}</div></div>`).join('')}</div></div></section>${cta()}`}
 
+
 function portalPage(){
 return `${heroTitle(
 'CLIENT PORTAL',
@@ -207,7 +208,8 @@ return `${heroTitle(
 )}
 <section class="section-sm">
 <div class="container">
-<div class="card portal-box" style="max-width:650px;margin:auto;padding:40px">
+<div class="card portal-box" style="max-width:950px;margin:auto;padding:40px">
+
 <img class="portal-mark" src="assets/bizpilot-logo.png" alt="BizPilot logo">
 
 <span class="eyebrow">SECURE CLIENT ACCESS</span>
@@ -238,15 +240,63 @@ return `${heroTitle(
 <button class="btn" type="submit" style="width:100%;margin-top:22px">Set password ↗</button>
 </form>
 
-<div id="portalDashboard" style="display:none;text-align:left;margin-top:25px">
-<span class="eyebrow">PRIVATE WORKSPACE</span>
-<h2>You're signed in.</h2>
+<div id="portalDashboard" style="display:none;text-align:left;margin-top:35px">
+
+<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:15px">
+<div>
+<span class="eyebrow">PRIVATE CLIENT WORKSPACE</span>
+<h2>Welcome back.</h2>
 <p>Account: <b id="portalAccountEmail"></b></p>
-<div class="card" style="margin-top:20px">
-<h3>Your project workspace</h3>
-<p>Your project updates and shared resources will appear here as your workspace is set up.</p>
 </div>
-<button class="btn secondary" id="portalSignOut" type="button" style="margin-top:20px">Sign out</button>
+<button class="btn secondary" id="portalSignOut" type="button">Sign out ↗</button>
+</div>
+
+<div class="grid grid-3" style="margin-top:30px">
+
+<div class="card">
+<span class="eyebrow">YOUR PROJECTS</span>
+<h2 id="projectCount">0</h2>
+<p>Active projects</p>
+</div>
+
+<div class="card">
+<span class="eyebrow">PROJECT UPDATES</span>
+<h2 id="updateCount">0</h2>
+<p>Latest updates</p>
+</div>
+
+<div class="card">
+<span class="eyebrow">INVOICES</span>
+<h2 id="invoiceCount">0</h2>
+<p>Your invoices</p>
+</div>
+
+</div>
+
+<div class="card" style="margin-top:25px;padding:25px">
+<span class="eyebrow">PROJECT OVERVIEW</span>
+<h3>Your projects</h3>
+<div id="portalProjects">
+<p>Your projects will appear here.</p>
+</div>
+</div>
+
+<div class="card" style="margin-top:20px;padding:25px">
+<span class="eyebrow">LATEST ACTIVITY</span>
+<h3>Project updates</h3>
+<div id="portalUpdates">
+<p>Your project updates will appear here.</p>
+</div>
+</div>
+
+<div class="card" style="margin-top:20px;padding:25px">
+<span class="eyebrow">BILLING</span>
+<h3>Invoices and payments</h3>
+<div id="portalInvoices">
+<p>Your invoices will appear here.</p>
+</div>
+</div>
+
 </div>
 
 <div id="portalNotice" class="notice" role="status" aria-live="polite" style="margin-top:20px"></div>
@@ -255,6 +305,7 @@ return `${heroTitle(
 <button type="button" class="card-link" id="portalForgotPassword">Forgot your password?</button>
 <p style="font-size:.82rem;margin-top:15px">Client accounts are invitation-only. Contact BizPilot if you need access.</p>
 </div>
+
 </div>
 </div>
 </section>${cta()}`;
