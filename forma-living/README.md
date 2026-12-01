@@ -1,13 +1,14 @@
-# Forma Living — BizPilot portfolio concept
+# Forma Living — portfolio concept
 
-This is a demonstration website created for the BizPilot portfolio. It is not a live business or client project.
+A responsive, single-page luxury interiors and furniture concept website created for the BizPilot portfolio.
 
 ## Files
-- `index.html` — page content
-- `styles.css` — responsive visual design
-- `script.js` — mobile navigation and reveal animations
+- `index.html` — page content and structure
+- `styles.css` — layout, responsive styling and animations
+- `script.js` — mobile navigation and scroll reveal
 
-## Before presenting as a real business website
-Replace the demo contact email (`hello@example.com`), confirm all business details and permissions, and connect any forms or business systems to real services.
-
-Photography is loaded from Unsplash image URLs and therefore requires an internet connection.
+## Before using for a real client
+- Replace `hello@example.com` with the client's real enquiry email.
+- Replace concept copy, product names and photography with approved client content.
+- Photography is loaded from Unsplash and therefore requires an internet connection.
+- This is a visual portfolio concept, not a live store or booking system.
