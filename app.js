@@ -1056,6 +1056,46 @@ async function initAdminAuth() {
     updateForm.reset();
     showNotice('Project update published successfully.');
   });
+  
+invoiceForm.addEventListener('submit', async (event) => {
+  event.preventDefault();
+
+  const projectId = invoiceProject.value;
+  const invoiceNumber = document.getElementById('adminInvoiceNumber').value.trim();
+  const amount = Number(document.getElementById('adminInvoiceAmount').value);
+  const dueDate = document.getElementById('adminInvoiceDueDate').value;
+  const status = document.getElementById('adminInvoiceStatus').value;
+
+  if (!projectId || !invoiceNumber || !Number.isFinite(amount) || amount <= 0) {
+    showNotice('Please select a project and enter a valid invoice number and amount.');
+    return;
+  }
+
+  const submitButton = invoiceForm.querySelector('button[type="submit"]');
+  submitButton.disabled = true;
+  submitButton.textContent = 'Creating invoice...';
+
+  const { error } = await supabaseClient
+    .from('invoices')
+    .insert({
+      project_id: projectId,
+      invoice_number: invoiceNumber,
+      amount: amount,
+      due_date: dueDate || null,
+      status: status
+    });
+
+  submitButton.disabled = false;
+  submitButton.textContent = 'Create invoice ↗';
+
+  if (error) {
+    showNotice('Could not create invoice: ' + error.message);
+    return;
+  }
+
+  invoiceForm.reset();
+  showNotice('Invoice created successfully.');
+});
 
   projectsBox.addEventListener('submit', async (event) => {
     const form = event.target.closest('.adminEditProjectForm');
