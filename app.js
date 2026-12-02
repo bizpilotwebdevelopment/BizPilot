@@ -771,6 +771,15 @@ if (filesError) {
 
 if (notificationError) {
   console.error('Email notification failed:', notificationError);
+  console.error('Error context:', notificationError.context);
+
+  try {
+    const response = await notificationError.context.json();
+    console.error('Server response:', response);
+  } catch (error) {
+    console.error('Could not read server response:', error);
+  }
+}
 
 if (notificationError.context) {
   console.error(
