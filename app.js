@@ -746,13 +746,15 @@ if (filesError) {
   sendButton.disabled = true;
   sendButton.textContent = 'Sending...';
 
-  const { error } = await supabaseClient
-    .from('project_messages')
-    .insert({
-      project_id: form.dataset.projectId,
-      sender_id: session.user.id,
-      message: message
-    });
+ const { data: sentMessage, error } = await supabaseClient
+  .from('project_messages')
+  .insert({
+    project_id: form.dataset.projectId,
+    sender_id: session.user.id,
+    message: message
+  })
+  .select('id')
+  .single();
 
   if (error) {
     showNotice('Message failed: ' + error.message);
