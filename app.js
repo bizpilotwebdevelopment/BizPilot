@@ -1109,6 +1109,16 @@ messagesBox.onsubmit = async (event) => {
     replyButton.textContent = 'Reply ↗';
     return;
   }
+  const { error: notificationError } =
+  await supabaseClient.functions.invoke('super-responder', {
+    body: {
+      message_id: sentMessage.id
+    }
+  });
+
+if (notificationError) {
+  console.error('Client email notification failed:', notificationError);
+}
 
   showNotice('Reply sent successfully!');
   await loadAdminMessages();
