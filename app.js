@@ -976,6 +976,7 @@ if (filesError) {
 
 
 async function initAdminAuth() {
+  let currentAdminId = null;
   if (page !== 'admin') return;
 
   const loginForm = document.getElementById('adminLoginForm');
