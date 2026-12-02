@@ -909,6 +909,14 @@ async function initAdminAuth() {
     </option>
   `).join('')}
 `;
+    fileProject.innerHTML = `
+  <option value="">Choose a client project</option>
+  ${data.map(project => `
+    <option value="${escapeHTML(project.id)}">
+      ${escapeHTML(project.project_name)}
+    </option>
+  `).join('')}
+`;
 
     const statuses = [
       'Pending',
