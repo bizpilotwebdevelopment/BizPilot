@@ -553,6 +553,7 @@ async function initPortalAuth() {
     projectsBox.innerHTML = '<p>Loading projects...</p>';
     updatesBox.innerHTML = '<p>Loading updates...</p>';
     invoicesBox.innerHTML = '<p>Loading invoices...</p>';
+    filesBox.innerHTML = '<p>Loading shared files...</p>';
 
     const { data: projects, error: projectError } =
       await supabaseClient
