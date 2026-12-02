@@ -295,6 +295,17 @@ return `${heroTitle(
 <div id="portalInvoices">
 <p>Your invoices will appear here.</p>
 </div>
+
+<div class="card" style="margin-top:25px;padding:25px">
+  <span class="eyebrow">PROJECT DOCUMENTS</span>
+  <h3>Shared files</h3>
+  <p>Download documents and files shared with you by BizPilot.</p>
+
+  <div id="portalFiles">
+    <p>Your shared files will appear here.</p>
+  </div>
+</div>
+
 </div>
 
 </div>
