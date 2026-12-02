@@ -660,23 +660,49 @@ if (filesError) {
     }
 
     projectsBox.innerHTML = projectList.map(project => {
-      const progress = Math.max(
-        0,
-        Math.min(100, Number(project.progress) || 0)
-      );
+  const progress = Math.max(
+    0,
+    Math.min(100, Number(project.progress) || 0)
+  );
 
-      return `
-        <div class="card" style="margin-top:15px;padding:20px">
-          <h4>${escapeHTML(project.project_name)}</h4>
-          <p>${escapeHTML(project.description || 'Your project workspace.')}</p>
-          <p><strong>Status:</strong> ${escapeHTML(project.status)}</p>
-          <p><strong>Progress:</strong> ${progress}%</p>
-          <div style="height:8px;background:rgba(120,150,180,.2);border-radius:20px;overflow:hidden">
-            <div style="height:100%;width:${progress}%;background:linear-gradient(90deg,#287bff,#63d8ff);border-radius:20px"></div>
-          </div>
+  const projectMessages = messagesByProject[project.id] || [];
+
+  return `
+    <div class="card" style="margin-top:15px;padding:20px">
+      <h4>${escapeHTML(project.project_name)}</h4>
+      <p>${escapeHTML(project.description || 'Your project workspace.')}</p>
+      <p><strong>Status:</strong> ${escapeHTML(project.status)}</p>
+      <p><strong>Progress:</strong> ${progress}%</p>
+
+      <div style="height:8px;background:rgba(120,150,180,.2);border-radius:20px;overflow:hidden">
+        <div style="height:100%;width:${progress}%;background:linear-gradient(90deg,#287bff,#63d8ff);border-radius:20px"></div>
+      </div>
+
+      <div style="margin-top:25px;border-top:1px solid rgba(120,150,180,.2);padding-top:20px">
+        <h4>Project messages</h4>
+
+        <div style="max-height:300px;overflow-y:auto;margin:15px 0">
+          ${
+            projectMessages.length
+              ? projectMessages.map(message => `
+                <div style="padding:12px;margin-bottom:10px;border-radius:12px;background:rgba(120,150,180,.08)">
+                  <strong>${message.sender_id === session.user.id ? 'You' : 'BizPilot'}</strong>
+                  <p style="margin:8px 0;white-space:pre-wrap">${escapeHTML(message.message)}</p>
+                  <small>${new Date(message.created_at).toLocaleString()}</small>
+                </div>
+              `).join('')
+              : '<p>No messages yet. Send BizPilot a message below.</p>'
+          }
         </div>
-      `;
-    }).join('');
+
+        <form class="clientMessageForm" data-project-id="${project.id}">
+          <textarea name="message" rows="3" maxlength="5000" required placeholder="Write a message to BizPilot..." style="width:100%;margin-bottom:12px"></textarea>
+          <button type="submit">Send message ↗</button>
+        </form>
+      </div>
+    </div>
+  `;
+}).join('');
 
     const projectNames = Object.fromEntries(
       projectList.map(project => [project.id, project.project_name])
