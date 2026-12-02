@@ -597,6 +597,34 @@ if (filesError) {
       `).join('')
     : '<p>No files have been shared with you yet.</p>';
 }
+    filesBox.onclick = async (event) => {
+  const button = event.target.closest('.portalDownloadFile');
+
+  if (!button) return;
+
+  button.disabled = true;
+  button.textContent = 'Preparing download...';
+
+  const filePath = button.dataset.filePath;
+  const fileName = button.dataset.fileName;
+
+  const { data, error } = await supabaseClient
+    .storage
+    .from('project-files')
+    .createSignedUrl(filePath, 60, {
+      download: fileName
+    });
+
+  button.disabled = false;
+  button.textContent = 'Download file ↓';
+
+  if (error) {
+    showNotice('Download failed: ' + error.message);
+    return;
+  }
+
+  window.open(data.signedUrl, '_blank', 'noopener,noreferrer');
+};
 
     const activeProjects = projectList.filter(
       project => !['completed', 'cancelled'].includes(
