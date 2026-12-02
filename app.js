@@ -494,6 +494,14 @@ return `${heroTitle(
 </div>
 
 <div class="card" style="margin-top:25px;padding:25px">
+  <span class="eyebrow">CLIENT COMMUNICATION</span>
+  <h3>Client Messages</h3>
+  <p>Read messages from clients and reply to them.</p>
+  <div id="adminMessages">
+    <p>Loading client messages...</p>
+  </div>
+</div>
+<div class="card" style="margin-top:25px;padding:25px">
 <span class="eyebrow">CLIENT PROJECTS</span>
 <h3>All projects</h3>
 <div id="adminProjects">
