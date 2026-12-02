@@ -1212,6 +1212,7 @@ messagesBox.onsubmit = async (event) => {
   };
 
   const showDashboard = async (user) => {
+    currentAdminId = user.id;
     const authorised = await verifyAdmin(user);
     if (!authorised) return;
 
