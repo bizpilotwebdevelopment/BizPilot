@@ -1542,6 +1542,7 @@ invoiceForm.addEventListener('submit', async (event) => {
       }
 
       dashboard.style.display = 'none';
+      currentAdminId = null;
       loginForm.style.display = 'block';
 
       document.getElementById('adminPassword').value = '';
