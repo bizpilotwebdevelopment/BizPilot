@@ -722,6 +722,40 @@ if (filesError) {
     </div>
   `;
 }).join('');
+    projectsBox.onsubmit = async (event) => {
+  const form = event.target.closest('.clientMessageForm');
+
+  if (!form) return;
+
+  event.preventDefault();
+
+  const messageInput = form.querySelector('textarea[name="message"]');
+  const message = messageInput.value.trim();
+
+  if (!message) return;
+
+  const sendButton = form.querySelector('button[type="submit"]');
+  sendButton.disabled = true;
+  sendButton.textContent = 'Sending...';
+
+  const { error } = await supabaseClient
+    .from('project_messages')
+    .insert({
+      project_id: form.dataset.projectId,
+      sender_id: session.user.id,
+      message: message
+    });
+
+  if (error) {
+    showNotice('Message failed: ' + error.message);
+    sendButton.disabled = false;
+    sendButton.textContent = 'Send message ↗';
+    return;
+  }
+
+  showNotice('Message sent successfully!');
+  await loadDashboardData(session);
+};
 
     const projectNames = Object.fromEntries(
       projectList.map(project => [project.id, project.project_name])
