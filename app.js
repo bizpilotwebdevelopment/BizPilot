@@ -1029,6 +1029,39 @@ async function initAdminAuth() {
     return true;
   };
 
+  const loadAdminMessages = async () => {
+  const messagesBox = document.getElementById('adminMessages');
+
+  messagesBox.innerHTML = '<p>Loading messages...</p>';
+
+  const { data: messages, error } = await supabaseClient
+    .from('project_messages')
+    .select('*, projects(project_name)')
+    .order('created_at', { ascending: false });
+
+  if (error) {
+    messagesBox.innerHTML = '<p>Could not load messages: ' +
+      escapeHTML(error.message) + '</p>';
+    return;
+  }
+
+  if (!messages || messages.length === 0) {
+    messagesBox.innerHTML = '<p>No client messages yet.</p>';
+    return;
+  }
+
+  messagesBox.innerHTML = messages.map(message => `
+    <div class="card" style="margin-top:15px;padding:18px">
+      <h4>${escapeHTML(message.projects?.project_name || 'Project')}</h4>
+      <p>${escapeHTML(message.message)}</p>
+      <small>${new Date(message.created_at).toLocaleString()}</small>
+      <form class="adminReplyForm" data-project-id="${message.project_id}" style="margin-top:15px">
+        <textarea name="message" rows="3" maxlength="5000" required placeholder="Write your reply..." style="width:100%;margin-bottom:10px"></textarea>
+        <button type="submit">Reply ↗</button>
+      </form>
+    </div>
+  `).join('');
+};
   const loadAdminProjects = async () => {
     projectsBox.innerHTML = '<p>Loading projects...</p>';
 
