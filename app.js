@@ -1188,6 +1188,7 @@ async function initAdminAuth() {
     notice.classList.remove('show');
 
     await loadAdminProjects();
+    await loadAdminMessages();
   };
 
   const { data: sessionData } =
