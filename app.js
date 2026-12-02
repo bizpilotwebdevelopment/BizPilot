@@ -730,7 +730,9 @@ if (filesError) {
     </div>
   `;
 }).join('');
-    projectsBox.onsubmit = async (event) => {
+   
+
+projectsBox.onsubmit = async (event) => {
   const form = event.target.closest('.clientMessageForm');
 
   if (!form) return;
@@ -746,15 +748,15 @@ if (filesError) {
   sendButton.disabled = true;
   sendButton.textContent = 'Sending...';
 
- const { data: sentMessage, error } = await supabaseClient
-  .from('project_messages')
-  .insert({
-    project_id: form.dataset.projectId,
-    sender_id: session.user.id,
-    message: message
-  })
-  .select('id')
-  .single();
+  const { data: sentMessage, error } = await supabaseClient
+    .from('project_messages')
+    .insert({
+      project_id: form.dataset.projectId,
+      sender_id: session.user.id,
+      message: message
+    })
+    .select('id')
+    .single();
 
   if (error) {
     showNotice('Message failed: ' + error.message);
@@ -762,36 +764,31 @@ if (filesError) {
     sendButton.textContent = 'Send message ↗';
     return;
   }
-      const { error: notificationError } =
-  await supabaseClient.functions.invoke('super-responder', {
-    body: {
-      message_id: sentMessage.id
+
+  const { error: notificationError } =
+    await supabaseClient.functions.invoke('super-responder', {
+      body: {
+        message_id: sentMessage.id
+      }
+    });
+
+  if (notificationError) {
+    console.error('Email notification failed:', notificationError);
+
+    try {
+      const errorDetails =
+        await notificationError.context.clone().text();
+
+      console.error('Email error details:', errorDetails);
+    } catch (detailsError) {
+      console.error('Could not read email error:', detailsError);
     }
-  });
-
-if (notificationError) {
-  console.error('Email notification failed:', notificationError);
-  console.error('Error context:', notificationError.context);
-
-  try {
-    const response = await notificationError.context.json();
-    console.error('Server response:', response);
-  } catch (error) {
-    console.error('Could not read server response:', error);
   }
-}
-
-if (notificationError.context) {
-  console.error(
-    'Email error details:',
-    await notificationError.context.clone().text()
-  );
-}
-}
 
   showNotice('Message sent successfully!');
   await loadDashboardData(session);
 };
+
 
     const projectNames = Object.fromEntries(
       projectList.map(project => [project.id, project.project_name])
