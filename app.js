@@ -548,6 +548,7 @@ async function initPortalAuth() {
     const projectsBox = document.getElementById('portalProjects');
     const updatesBox = document.getElementById('portalUpdates');
     const invoicesBox = document.getElementById('portalInvoices');
+    const filesBox = document.getElementById('portalFiles');
 
     projectsBox.innerHTML = '<p>Loading projects...</p>';
     updatesBox.innerHTML = '<p>Loading updates...</p>';
