@@ -762,6 +762,16 @@ if (filesError) {
     sendButton.textContent = 'Send message ↗';
     return;
   }
+      const { error: notificationError } =
+  await supabaseClient.functions.invoke('super-responder', {
+    body: {
+      message_id: sentMessage.id
+    }
+  });
+
+if (notificationError) {
+  console.error('Email notification failed:', notificationError);
+}
 
   showNotice('Message sent successfully!');
   await loadDashboardData(session);
