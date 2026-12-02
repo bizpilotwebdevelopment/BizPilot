@@ -771,6 +771,13 @@ if (filesError) {
 
 if (notificationError) {
   console.error('Email notification failed:', notificationError);
+
+if (notificationError.context) {
+  console.error(
+    'Email error details:',
+    await notificationError.context.clone().text()
+  );
+}
 }
 
   showNotice('Message sent successfully!');
