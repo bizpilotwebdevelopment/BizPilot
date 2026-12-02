@@ -1133,7 +1133,16 @@ messagesBox.onsubmit = async (event) => {
   });
 
 if (notificationError) {
-  console.error('Client email notification failed:', notificationError);
+  console.error('Email notification failed:', notificationError);
+
+  try {
+    const errorDetails =
+      await notificationError.context.clone().text();
+
+    console.error('Email error details:', errorDetails);
+  } catch (detailsError) {
+    console.error('Could not read email error:', detailsError);
+  }
 }
 
   showNotice('Reply sent successfully!');
