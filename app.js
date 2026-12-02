@@ -1062,6 +1062,42 @@ async function initAdminAuth() {
     </div>
   `).join('');
 };
+  const messagesBox = document.getElementById('adminMessages');
+
+messagesBox.onsubmit = async (event) => {
+  const form = event.target.closest('.adminReplyForm');
+
+  if (!form) return;
+
+  event.preventDefault();
+
+  const messageInput = form.querySelector('textarea[name="message"]');
+  const message = messageInput.value.trim();
+
+  if (!message) return;
+
+  const replyButton = form.querySelector('button[type="submit"]');
+  replyButton.disabled = true;
+  replyButton.textContent = 'Sending...';
+
+  const { error } = await supabaseClient
+    .from('project_messages')
+    .insert({
+      project_id: form.dataset.projectId,
+      sender_id: currentAdminId,
+      message: message
+    });
+
+  if (error) {
+    showNotice('Reply failed: ' + error.message);
+    replyButton.disabled = false;
+    replyButton.textContent = 'Reply ↗';
+    return;
+  }
+
+  showNotice('Reply sent successfully!');
+  await loadAdminMessages();
+};
   const loadAdminProjects = async () => {
     projectsBox.innerHTML = '<p>Loading projects...</p>';
 
