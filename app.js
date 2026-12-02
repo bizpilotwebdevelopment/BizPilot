@@ -1023,6 +1023,84 @@ async function initAdminAuth() {
 
     await showDashboard(data.user);
   });
+  fileForm.addEventListener('submit', async (event) => {
+  event.preventDefault();
+
+  const projectId = fileProject.value;
+  const file = fileInput.files[0];
+
+  if (!projectId || !file) {
+    showNotice('Please select a project and a file.');
+    return;
+  }
+
+  const allowedTypes = [
+    'application/pdf',
+    'image/png',
+    'image/jpeg',
+    'application/msword',
+    'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+    'application/vnd.ms-excel',
+    'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+    'application/zip',
+    'application/x-zip-compressed'
+  ];
+
+  if (!allowedTypes.includes(file.type)) {
+    showNotice('This file type is not supported.');
+    return;
+  }
+
+  if (file.size > 10 * 1024 * 1024) {
+    showNotice('Files must be smaller than 10 MB.');
+    return;
+  }
+
+  const submitButton = fileForm.querySelector('button[type="submit"]');
+  submitButton.disabled = true;
+  submitButton.textContent = 'Uploading...';
+
+  const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, '_');
+  const storagePath = `${projectId}/${Date.now()}-${safeName}`;
+
+  const { error: uploadError } = await supabaseClient
+    .storage
+    .from('project-files')
+    .upload(storagePath, file);
+
+  if (uploadError) {
+    showNotice('File upload failed: ' + uploadError.message);
+    submitButton.disabled = false;
+    submitButton.textContent = 'Upload and share file ↗';
+    return;
+  }
+
+  const { error: recordError } = await supabaseClient
+    .from('project_files')
+    .insert({
+      project_id: projectId,
+      file_name: file.name,
+      storage_path: storagePath
+    });
+
+  if (recordError) {
+    await supabaseClient
+      .storage
+      .from('project-files')
+      .remove([storagePath]);
+
+    showNotice('Could not save file details: ' + recordError.message);
+    submitButton.disabled = false;
+    submitButton.textContent = 'Upload and share file ↗';
+    return;
+  }
+
+  fileForm.reset();
+  submitButton.disabled = false;
+  submitButton.textContent = 'Upload and share file ↗';
+
+  showNotice('File uploaded and shared successfully.');
+});
 
   projectForm.addEventListener('submit', async (event) => {
     event.preventDefault();
