@@ -568,6 +568,35 @@ async function initPortalAuth() {
 
     const projectList = projects || [];
     const projectIds = projectList.map(project => project.id);
+    const { data: files, error: filesError } = await supabaseClient
+  .from('project_files')
+  .select('*')
+  .in('project_id', projectIds)
+  .order('created_at', { ascending: false });
+
+if (filesError) {
+  filesBox.innerHTML = '<p>Shared files could not be loaded.</p>';
+  showNotice('Could not load shared files: ' + filesError.message);
+} else {
+  const fileList = files || [];
+
+  filesBox.innerHTML = fileList.length
+    ? fileList.map(file => `
+        <div style="padding:15px 0;border-bottom:1px solid rgba(120,150,180,.2)">
+          <h4>${escapeHTML(file.file_name)}</h4>
+          <p>Shared: ${escapeHTML(new Date(file.created_at).toLocaleDateString('en-ZA'))}</p>
+          <button
+            class="btn secondary portalDownloadFile"
+            type="button"
+            data-file-path="${escapeHTML(file.storage_path)}"
+            data-file-name="${escapeHTML(file.file_name)}"
+          >
+            Download file ↓
+          </button>
+        </div>
+      `).join('')
+    : '<p>No files have been shared with you yet.</p>';
+}
 
     const activeProjects = projectList.filter(
       project => !['completed', 'cancelled'].includes(
