@@ -579,6 +579,25 @@ async function initPortalAuth() {
 
     const projectList = projects || [];
     const projectIds = projectList.map(project => project.id);
+    const { data: messages, error: messagesError } = await supabaseClient
+  .from('project_messages')
+  .select('*')
+  .in('project_id', projectIds)
+  .order('created_at', { ascending: true });
+
+if (messagesError) {
+  console.error('Messages loading error:', messagesError);
+}
+
+const messagesByProject = {};
+
+(messages || []).forEach(message => {
+  if (!messagesByProject[message.project_id]) {
+    messagesByProject[message.project_id] = [];
+  }
+
+  messagesByProject[message.project_id].push(message);
+});
     const { data: files, error: filesError } = await supabaseClient
   .from('project_files')
   .select('*')
